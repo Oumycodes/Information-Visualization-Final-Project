@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where Meteorites Fall vs. Where We Find Them</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="intro">
+    <p class="eyebrow">Information Visualization · Final Project · Oumaima Bouanani Idrissi &amp; Laila Zhangirkhanova</p>
+    <h1>Where Meteorites Fall vs. Where We Find Them</h1>
+    <p class="lede">
+      Space rocks land everywhere, yet <strong>69%</strong> of the meteorites in NASA's catalogue with a known
+      location were recorded in <strong>Antarctica</strong>, and <strong>none</strong> of the 1,096 witnessed falls
+      in the data happened there. Watch two centuries of records land, then explore the four linked views and decide for yourself:
+      <em>are meteorites found where they fall, or where people search?</em>
+    </p>
+  </header>
+
+  <section id="globe" class="globe" aria-label="Replay of meteorite records from 1800 to 2013 on a globe">
+    <div class="globe-stage">
+      <canvas aria-label="Rotating globe where each meteorite record lands in the year it was recorded" role="img"></canvas>
+      <p class="globe-hint">Drag to turn the globe · double-click to resume spinning</p>
+    </div>
+    <div class="globe-side">
+      <p class="globe-kicker">Replay · 1800 → 2013</p>
+      <div class="globe-year" id="g-yearlabel" aria-live="off">1800</div>
+      <p class="globe-caption" id="g-caption" aria-live="polite"></p>
+      <div class="globe-stats">
+        <div><span class="dot dot-fell"></span><b id="g-fell">0</b><span>witnessed falls</span></div>
+        <div><span class="dot dot-found"></span><b id="g-found">0</b><span>finds</span></div>
+        <div><span class="dot dot-ant"></span><b id="g-ant">0%</b><span>of records in Antarctica</span></div>
+      </div>
+      <div class="globe-controls">
+        <button id="g-play" class="g-btn primary" aria-pressed="false">Play</button>
+        <button id="g-restart" class="g-btn">Restart</button>
+        <div class="g-speed" role="radiogroup" aria-label="Replay speed">
+          <button role="radio" data-speed="1" aria-checked="true">1×</button>
+          <button role="radio" data-speed="2" aria-checked="false">2×</button>
+          <button role="radio" data-speed="4" aria-checked="false">4×</button>
+        </div>
+      </div>
+      <label class="g-scrub"><span class="sr-only">Year</span><input type="range" id="g-year" value="1800"></label>
+      <p class="globe-note">Each point lands in the year it was recorded. For finds, that's the year found, not the year it fell.</p>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Filters">
+    <div class="segmented" role="radiogroup" aria-label="Show falls, finds or both">
+      <button role="radio" data-fall="Both" aria-checked="true">Both</button>
+      <button role="radio" data-fall="Fell" aria-checked="false"><span class="key key-fell"></span>Fell (witnessed)</button>
+      <button role="radio" data-fall="Found" aria-checked="false"><span class="key key-found"></span>Found (later)</button>
+    </div>
+    <div class="presets" aria-label="Guided questions">
+      <span class="presets-label">Try:</span>
+      <button data-preset="antarctica">Antarctica only</button>
+      <button data-preset="decades">1970–2000 surge</button>
+      <button data-preset="iron">Iron meteorites</button>
+    </div>
+    <div id="active-filters" class="chips" aria-live="polite"></div>
+    <button id="reset" class="reset">Reset all</button>
+  </section>
+
+  <section class="kpis" aria-live="polite">
+    <div class="kpi"><span class="kpi-value" id="kpi-n">–</span><span class="kpi-label">meteorites selected</span></div>
+    <div class="kpi"><span class="kpi-value" id="kpi-ant">–</span><span class="kpi-label">recorded in Antarctica</span></div>
+    <div class="kpi"><span class="kpi-value" id="kpi-fell">–</span><span class="kpi-label">witnessed falls</span></div>
+    <div class="kpi"><span class="kpi-value" id="kpi-mass">–</span><span class="kpi-label">median mass</span></div>
+  </section>
+
+  <main class="grid">
+    <article class="panel panel-map">
+      <div class="panel-head">
+        <div>
+          <h2>A · Where are they recorded?</h2>
+          <p class="hint">Drag a box to select a region. Filled dots are witnessed falls, rings are finds, and size shows mass.</p>
+        </div>
+        <div class="segmented small" role="radiogroup" aria-label="Map style">
+          <button role="radio" data-mapmode="dots" aria-checked="true">Dots</button>
+          <button role="radio" data-mapmode="hex" aria-checked="false">Density</button>
+        </div>
+      </div>
+      <div id="map" class="chart"></div>
+    </article>
+
+    <article class="panel panel-time">
+      <div class="panel-head">
+        <div>
+          <h2>B · When were they recorded?</h2>
+          <p class="hint">Finds (top) and witnessed falls (bottom) per year, each on its own scale. Brush to select years. For finds, the year is when the meteorite was found.</p>
+        </div>
+      </div>
+      <div id="timeline" class="chart"></div>
+    </article>
+
+    <article class="panel panel-tree">
+      <div class="panel-head">
+        <div>
+          <h2>C · What kinds are they?</h2>
+          <p class="hint">Type → group → class. Area shows count, and shade shows the share that were witnessed falls. Click a group or class to filter.</p>
+        </div>
+      </div>
+      <div id="treemap" class="chart"></div>
+      <div id="tree-legend" class="legend-ramp"></div>
+    </article>
+
+    <article class="panel panel-mass">
+      <div class="panel-head">
+        <div>
+          <h2>D · How big are they?</h2>
+          <p class="hint">Mass on a log scale, as a percentage of falls and of finds. Brush to select a mass range.</p>
+        </div>
+      </div>
+      <div id="mass" class="chart"></div>
+    </article>
+
+    <article class="panel panel-story">
+      <h2>What the data shows</h2>
+      <p class="hint">Our three questions, answered with one region, one period and one meteorite type. Click to load each view.</p>
+      <ol class="findings">
+        <li>
+          <h3>Where: the map shows where people searched</h3>
+          <p>69% of records come from Antarctica, which has no witnessed falls in the catalogue. Witnessed falls
+            follow where people live instead: Europe, India, China and the eastern US. Hot deserts, where dark
+            stones stand out on pale sand, are the second hotspot for finds.</p>
+          <button data-preset="antarctica">Show Antarctica →</button>
+        </li>
+        <li>
+          <h3>When: records surged once collecting began on the ice</h3>
+          <p>Records rise from 384 in the 1960s to 9,062 in the 1990s. In the 1970s and 1980s, 89–94% of new
+            records came from Antarctica. The 1979 spike alone adds 3,045 records, 99% of them Antarctic.</p>
+          <button data-preset="decades">Show 1970–2000 →</button>
+        </li>
+        <li>
+          <h3>What: the ice keeps the small stones that other places lose</h3>
+          <p>The median Antarctic find weighs 13 g, against 278 g for finds elsewhere and 2.9 kg for witnessed
+            falls. Iron meteorites are 9% of finds outside Antarctica but only 0.6% on the ice. Off the ice, people
+            mostly notice heavy, unusual rocks.</p>
+          <button data-preset="iron">Show iron meteorites →</button>
+        </li>
+      </ol>
+    </article>
+  </main>
+
+  <footer class="notes">
+    <p><strong>Data:</strong> NASA <em>Meteorite Landings</em> (data.nasa.gov, Meteoritical Society), 45,716 records.
+      We keep 32,116 valid meteorites with usable coordinates (missing and (0,0) locations removed). "Antarctica" means latitude south of 60°S.</p>
+    <p><strong>Limitations:</strong> counts reflect search effort rather than true fall rates. The catalogue ends in 2013, and for finds the year is when the meteorite was found, not when it fell.</p>
+  </footer>
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+</div>
+
+<script src="js/background.js"></script>
+<script src="lib/d3.min.js"></script>
+<script src="lib/d3-hexbin.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="js/map.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/treemap.js"></script>
+<script src="js/mass.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
